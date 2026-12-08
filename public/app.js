@@ -5,6 +5,10 @@ const currencySymbols = { GBP: '£', NGN: '₦', USD: 'US$', EUR: '€', CAD: 'C
 const $ = selector => document.querySelector(selector);
 const searchGive = $('#search-give');
 const searchReceive = $('#search-receive');
+const searchForm = $('#search-form');
+const searchAmount = $('#search-amount');
+const searchSummary = $('#search-summary');
+const postThisRequest = $('#post-this-request');
 const offerGive = $('#offer-give');
 const offerReceive = $('#offer-receive');
 const dialog = $('#offer-dialog');
@@ -12,15 +16,19 @@ const matchDialog = $('#match-dialog');
 const currencyDialog = $('#currency-picker-dialog');
 const currencySearch = $('#currency-search');
 const currencyOptions = $('#currency-options');
+const mobileSearchLayout = window.matchMedia('(max-width: 650px)');
 const staticDemo = window.location.hostname === 'github.io' || window.location.hostname.endsWith('.github.io');
 const exampleOffers = [
   { id: 'example-1', give: 'NGN', receive: 'CAD', amount: 2850000, rate: 1 / 1100, postedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString() },
   { id: 'example-2', give: 'NGN', receive: 'CAD', amount: 4500000, rate: 1 / 1080, postedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString() },
-  { id: 'example-3', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() }
+  { id: 'example-3', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
+  { id: 'example-4', give: 'CAD', receive: 'NGN', amount: 4000, rate: 1050, postedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString() }
 ];
 let offers = [];
 let activeCurrencySelect;
 let activeCurrencyTrigger;
+let submittedSearch;
+let searchCollapsed = false;
 
 for (const select of [searchGive, searchReceive, offerGive, offerReceive]) {
   for (const code of currencies) select.add(new Option(code, code));
@@ -59,6 +67,7 @@ for (const select of [searchGive, searchReceive, offerGive, offerReceive]) {
   trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.setAttribute('aria-expanded', 'false');
   trigger.setAttribute('aria-controls', 'currency-picker-dialog');
+  if (select === searchReceive) trigger.setAttribute('aria-describedby', 'search-currency-error');
   trigger.append(flag, element('strong', 'currency-current-code', select.value), element('span', 'currency-chevron'));
   wrapper.insertBefore(trigger, select);
   select.classList.add('currency-native-select');
@@ -145,11 +154,61 @@ function updateSearchPrefix() {
 searchGive.addEventListener('change', updateSearchPrefix);
 updateSearchPrefix();
 
+function readSearchValues() {
+  return { amount: Number(searchAmount.value), give: searchGive.value, receive: searchReceive.value };
+}
+
+function setSearchError(target, error, message) {
+  error.textContent = message;
+  if (message) target.setAttribute('aria-invalid', 'true');
+  else target.removeAttribute('aria-invalid');
+}
+
+function clearSearchErrors() {
+  setSearchError(searchAmount, $('#search-amount-error'), '');
+  setSearchError(searchReceive.parentElement.querySelector('.currency-trigger'), $('#search-currency-error'), '');
+}
+
+function validateSearch() {
+  clearSearchErrors();
+  const amount = Number(searchAmount.value);
+  let valid = true;
+  if (!searchAmount.validity.valid || !Number.isFinite(amount) || amount <= 0) {
+    setSearchError(searchAmount, $('#search-amount-error'), searchAmount.value ? 'Enter an amount greater than zero.' : 'Enter an amount.');
+    valid = false;
+  }
+  if (searchGive.value === searchReceive.value) {
+    setSearchError(searchReceive.parentElement.querySelector('.currency-trigger'), $('#search-currency-error'), 'Choose a different currency from “I have.”');
+    valid = false;
+  }
+  return valid;
+}
+
+function formatSearchAmount(amount, currency) {
+  return `${currencySymbols[currency] || currency}${format(amount)}`;
+}
+
+function updateSearchPresentation() {
+  const collapsed = Boolean(submittedSearch && searchCollapsed && mobileSearchLayout.matches);
+  searchForm.classList.toggle('is-collapsed', collapsed);
+  searchSummary.hidden = !collapsed;
+  if (collapsed) {
+    $('#search-summary-text').textContent = `I have ${formatSearchAmount(submittedSearch.amount, submittedSearch.give)} → I want ${submittedSearch.receive}`;
+  }
+}
+
+searchAmount.addEventListener('input', () => setSearchError(searchAmount, $('#search-amount-error'), ''));
+searchGive.addEventListener('change', () => setSearchError(searchReceive.parentElement.querySelector('.currency-trigger'), $('#search-currency-error'), ''));
+searchReceive.addEventListener('change', () => setSearchError(searchReceive.parentElement.querySelector('.currency-trigger'), $('#search-currency-error'), ''));
+mobileSearchLayout.addEventListener('change', updateSearchPresentation);
+
 if (staticDemo) {
   document.querySelectorAll('[data-open-offer]').forEach(button => {
     button.disabled = true;
     button.title = 'Posting is unavailable in this static preview.';
   });
+  postThisRequest.disabled = true;
+  postThisRequest.title = 'Posting is unavailable in this static preview.';
 }
 
 function format(number, maximumFractionDigits = 2) {
@@ -185,12 +244,11 @@ function element(tag, className, text) {
   return node;
 }
 
-function renderOffers() {
-  const give = searchGive.value;
-  const receive = searchReceive.value;
-  const amount = Number($('#search-amount').value);
+function renderOffers(search = submittedSearch || readSearchValues()) {
+  const { give, receive, amount } = search;
   const list = $('#offers');
   list.replaceChildren();
+  postThisRequest.hidden = true;
   $('#results-title').textContent = `${give} → ${receive} matches`;
   if (give === receive || !Number.isFinite(amount) || amount <= 0) {
     $('#results-count').textContent = '';
@@ -203,7 +261,10 @@ function renderOffers() {
   $('#results-count').textContent = `${matches.length} ${matches.length === 1 ? 'offer' : 'offers'}`;
   $('#status').textContent = matches.length
     ? ''
-    : 'No offers match this amount yet. Try another amount or post an offer.';
+    : submittedSearch
+      ? `No offers match ${formatSearchAmount(amount, give)} yet.`
+      : 'No offers match this amount yet. Try another amount.';
+  postThisRequest.hidden = matches.length > 0 || !submittedSearch || !mobileSearchLayout.matches;
 
   for (const offer of matches) {
     const card = element('article', 'offer-card');
@@ -254,17 +315,56 @@ async function loadOffers() {
   }
 }
 
-$('#search-form').addEventListener('submit', event => {
+searchForm.addEventListener('submit', event => {
   event.preventDefault();
-  renderOffers();
-  $('#matches').scrollIntoView({ behavior: 'smooth' });
+  if (!validateSearch()) return;
+  submittedSearch = readSearchValues();
+  searchCollapsed = mobileSearchLayout.matches;
+  renderOffers(submittedSearch);
+  updateSearchPresentation();
+  if (searchCollapsed) {
+    requestAnimationFrame(() => {
+      $('#matches').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#edit-search').focus({ preventScroll: true });
+    });
+  } else {
+    $('#matches').scrollIntoView({ behavior: 'smooth' });
+  }
+});
+$('#edit-search').addEventListener('click', () => {
+  if (!submittedSearch) return;
+  searchAmount.value = submittedSearch.amount;
+  searchGive.value = submittedSearch.give;
+  searchReceive.value = submittedSearch.receive;
+  updateCurrencyFlag(searchGive);
+  updateCurrencyFlag(searchReceive);
+  updateSearchPrefix();
+  searchCollapsed = false;
+  updateSearchPresentation();
+  requestAnimationFrame(() => {
+    searchForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    searchAmount.focus({ preventScroll: true });
+  });
+});
+postThisRequest.addEventListener('click', () => {
+  if (staticDemo || !submittedSearch) return;
+  offerGive.value = submittedSearch.give;
+  offerReceive.value = submittedSearch.receive;
+  $('#offer-form [name="amount"]').value = submittedSearch.amount;
+  $('#offer-form [name="rate"]').value = '';
+  updateCurrencyFlag(offerGive);
+  updateCurrencyFlag(offerReceive);
+  updateRateLabel();
+  $('#form-error').textContent = '';
+  dialog.showModal();
 });
 $('#swap').addEventListener('click', () => {
   [searchGive.value, searchReceive.value] = [searchReceive.value, searchGive.value];
   updateCurrencyFlag(searchGive);
   updateCurrencyFlag(searchReceive);
   updateSearchPrefix();
-  renderOffers();
+  clearSearchErrors();
+  if (!mobileSearchLayout.matches) renderOffers(readSearchValues());
 });
 document.querySelectorAll('[data-open-offer]').forEach(button => button.addEventListener('click', () => {
   $('#form-error').textContent = '';
@@ -307,9 +407,19 @@ $('#offer-form').addEventListener('submit', async event => {
     updateCurrencyFlag(searchGive);
     updateCurrencyFlag(searchReceive);
     updateSearchPrefix();
-    $('#search-amount').value = Math.min(1, data.amount * data.rate);
+    searchAmount.value = Math.min(1, data.amount * data.rate);
+    submittedSearch = readSearchValues();
+    searchCollapsed = mobileSearchLayout.matches;
+    updateSearchPresentation();
     await loadOffers();
-    $('#matches').scrollIntoView({ behavior: 'smooth' });
+    if (searchCollapsed) {
+      requestAnimationFrame(() => {
+        $('#matches').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('#edit-search').focus({ preventScroll: true });
+      });
+    } else {
+      $('#matches').scrollIntoView({ behavior: 'smooth' });
+    }
   } catch (error) {
     $('#form-error').textContent = error.message || 'Could not post your offer. Please try again.';
   } finally {

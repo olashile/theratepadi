@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8f9f5">
   <title>TheRatePadi — exchange better, together</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./marketplace.css?v=3">
+  <link rel="stylesheet" href="./marketplace.css?v=8">
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -25,14 +25,16 @@
         <h1>Compare CAD and NGN offers.</h1>
         <p>See the rate, estimated payout, available amount, and how recently each offer was posted.</p>
       </div>
-      <form class="exchange-card" id="search-form">
+      <form class="exchange-card" id="search-form" novalidate>
         <div class="card-heading"><div><span class="mini-label">YOUR SEARCH</span><h2>Set your amount</h2></div><span class="card-icon">↗</span></div>
         <label for="search-amount">I have</label>
-        <div class="input-group"><span class="currency-prefix">C$</span><input id="search-amount" type="number" min="0" step="any" value="500" required><div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select id="search-give" aria-label="Currency I have"></select></div></div>
+        <div class="input-group"><span class="currency-prefix">C$</span><input id="search-amount" type="number" min="0.01" step="any" value="500" required aria-describedby="search-amount-error"><div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select id="search-give" aria-label="Currency I have" required></select></div></div>
+        <p class="field-error" id="search-amount-error" aria-live="polite"></p>
         <div class="swap-row"><span></span><button type="button" id="swap" aria-label="Reverse currencies" title="Reverse currencies"><span aria-hidden="true">⇅</span></button></div>
         <label for="search-receive">I want</label>
-        <div class="input-group receive-group"><div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select id="search-receive" aria-label="Currency I want"></select></div></div>
-        <button class="button button-green search-button" type="submit">Find my matches <span>→</span></button>
+        <div class="input-group receive-group"><div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select id="search-receive" aria-label="Currency I want" required></select></div></div>
+        <p class="field-error" id="search-currency-error" aria-live="polite"></p>
+        <button class="button button-green search-button" type="submit"><span class="desktop-search-label">Find my matches</span><span class="mobile-search-label">Show offers</span><span aria-hidden="true">→</span></button>
         <p class="card-footnote"><span>✦</span> No hidden fees. Just people helping people.</p>
       </form>
     </section>
@@ -42,6 +44,10 @@
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> DEMO · SAMPLE OFFERS</div><h2>CAD ↔ NGN offers<span class="brand-dot">.</span></h2><p>Compare the numbers, then try the next step with dummy data.</p></div><button class="text-button" type="button" data-open-offer>+ &nbsp; Post your own offer</button></div>
         <div class="results-bar"><div><strong id="results-title">Available matches</strong><span id="results-count" class="count"></span></div><span class="sort-label">Best rate first <span>↓</span></span></div>
         <div id="status" class="status" role="status" aria-live="polite"></div>
+        <div id="search-summary" class="search-summary" hidden aria-live="polite">
+          <div class="search-summary-row"><p id="search-summary-text"></p><button class="button button-outline" id="edit-search" type="button">Edit</button></div>
+          <button class="button button-outline post-request-button" id="post-this-request" type="button" data-post-request hidden>Post this request</button>
+        </div>
         <div id="offers" class="offers"></div>
         <p class="example-note">Rates are estimates. Verify details and agree on a safe way to exchange.</p>
       </div>

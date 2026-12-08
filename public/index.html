@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8f9f5">
   <title>TheRatePadi — exchange better, together</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./marketplace.css?v=8">
+  <link rel="stylesheet" href="./marketplace.css?v=16">
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -43,11 +43,16 @@
       <div class="container">
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> DEMO · SAMPLE OFFERS</div><h2>CAD ↔ NGN offers<span class="brand-dot">.</span></h2><p>Compare the numbers, then try the next step with dummy data.</p></div><button class="text-button" type="button" data-open-offer>+ &nbsp; Post your own offer</button></div>
         <div class="results-bar"><div><strong id="results-title">Available matches</strong><span id="results-count" class="count"></span></div><span class="sort-label">Best rate first <span>↓</span></span></div>
-        <div id="status" class="status" role="status" aria-live="polite"></div>
         <div id="search-summary" class="search-summary" hidden aria-live="polite">
-          <div class="search-summary-row"><p id="search-summary-text"></p><button class="button button-outline" id="edit-search" type="button">Edit</button></div>
+          <div class="search-summary-heading"><span class="search-summary-owner">Your search</span><button class="button button-outline" id="edit-search" type="button">Edit</button></div>
+          <div class="search-summary-route">
+            <div class="search-summary-currency"><span class="search-summary-caption">I HAVE</span><span class="search-summary-value"><span class="currency-flag" aria-hidden="true"><svg viewBox="0 0 30 20"><use id="search-summary-give-flag"></use></svg></span><strong id="search-summary-give"></strong></span></div>
+            <span class="search-summary-arrow" aria-hidden="true"></span>
+            <div class="search-summary-currency"><span class="search-summary-caption">I WANT</span><span class="search-summary-value"><span class="currency-flag" aria-hidden="true"><svg viewBox="0 0 30 20"><use id="search-summary-receive-flag"></use></svg></span><strong id="search-summary-receive"></strong></span></div>
+          </div>
           <button class="button button-outline post-request-button" id="post-this-request" type="button" data-post-request hidden>Post this request</button>
         </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
         <div id="offers" class="offers"></div>
         <p class="example-note">Rates are estimates. Verify details and agree on a safe way to exchange.</p>
       </div>
@@ -64,6 +69,7 @@
     <form id="offer-form">
       <div class="dialog-heading"><div><span class="mini-label">JOIN THE MARKETPLACE</span><h2>Post an offer</h2></div><button class="close-button" type="button" id="close-dialog" aria-label="Close">×</button></div>
       <p class="dialog-copy">Tell others what you have and the rate you want. Your email will be visible to anyone using this marketplace.</p>
+      <p class="static-demo-notice" id="offer-mode-notice" role="status" hidden>Preview mode: offers can’t be saved here. Run the app server to post an offer.</p>
       <div class="form-grid">
         <label>Your name<input name="name" required minlength="2" maxlength="50" placeholder="e.g. Alex"></label>
         <label>Email address<input name="email" type="email" required maxlength="254" placeholder="you@example.com"></label>

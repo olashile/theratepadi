@@ -193,7 +193,10 @@ function updateSearchPresentation() {
   searchForm.classList.toggle('is-collapsed', collapsed);
   searchSummary.hidden = !collapsed;
   if (collapsed) {
-    $('#search-summary-text').textContent = `I have ${formatSearchAmount(submittedSearch.amount, submittedSearch.give)} → I want ${submittedSearch.receive}`;
+    $('#search-summary-give').textContent = formatSearchAmount(submittedSearch.amount, submittedSearch.give);
+    $('#search-summary-receive').textContent = submittedSearch.receive;
+    $('#search-summary-give-flag').setAttribute('href', `./flags.svg#flag-${currencyFlags[submittedSearch.give]}`);
+    $('#search-summary-receive-flag').setAttribute('href', `./flags.svg#flag-${currencyFlags[submittedSearch.receive]}`);
   }
 }
 
@@ -204,9 +207,10 @@ mobileSearchLayout.addEventListener('change', updateSearchPresentation);
 
 if (staticDemo) {
   document.querySelectorAll('[data-open-offer]').forEach(button => {
-    button.disabled = true;
-    button.title = 'Posting is unavailable in this static preview.';
+    button.title = 'Open the offer preview.';
   });
+  $('#offer-mode-notice').hidden = false;
+  $('#offer-form [type="submit"]').disabled = true;
   postThisRequest.disabled = true;
   postThisRequest.title = 'Posting is unavailable in this static preview.';
 }
@@ -247,23 +251,25 @@ function element(tag, className, text) {
 function renderOffers(search = submittedSearch || readSearchValues()) {
   const { give, receive, amount } = search;
   const list = $('#offers');
+  const status = $('#status');
   list.replaceChildren();
   postThisRequest.hidden = true;
+  status.classList.remove('has-matches', 'no-matches');
   $('#results-title').textContent = `${give} → ${receive} matches`;
   if (give === receive || !Number.isFinite(amount) || amount <= 0) {
     $('#results-count').textContent = '';
-    $('#status').textContent = 'Choose two different currencies and enter an amount greater than zero.';
+    status.textContent = 'Choose two different currencies and enter an amount greater than zero.';
     return;
   }
 
   const matches = offers.filter(offer => offer.give === receive && offer.receive === give && offer.amount * offer.rate >= amount)
     .sort((a, b) => a.rate - b.rate);
   $('#results-count').textContent = `${matches.length} ${matches.length === 1 ? 'offer' : 'offers'}`;
-  $('#status').textContent = matches.length
-    ? ''
-    : submittedSearch
-      ? `No offers match ${formatSearchAmount(amount, give)} yet.`
-      : 'No offers match this amount yet. Try another amount.';
+  status.textContent = matches.length
+    ? submittedSearch ? `${matches.length} ${matches.length === 1 ? 'offer' : 'offers'} available below.` : ''
+    : submittedSearch ? `No offers match ${formatSearchAmount(amount, give)} yet.` : '';
+  status.classList.toggle('has-matches', matches.length > 0 && Boolean(submittedSearch));
+  status.classList.toggle('no-matches', matches.length === 0 && Boolean(submittedSearch));
   postThisRequest.hidden = matches.length > 0 || !submittedSearch || !mobileSearchLayout.matches;
 
   for (const offer of matches) {
@@ -378,6 +384,7 @@ $('#match-continue').addEventListener('click', () => {
 });
 $('#offer-form').addEventListener('submit', async event => {
   event.preventDefault();
+  if (staticDemo) return;
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form));
   data.amount = Number(data.amount);

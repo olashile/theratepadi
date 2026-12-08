@@ -9,7 +9,8 @@ const currencies = ['GBP', 'NGN', 'USD', 'EUR', 'CAD'];
 const examples = [
   { id: 'example-1', give: 'NGN', receive: 'CAD', amount: 2850000, rate: 1 / 1100, postedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString() },
   { id: 'example-2', give: 'NGN', receive: 'CAD', amount: 4500000, rate: 1 / 1080, postedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString() },
-  { id: 'example-3', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() }
+  { id: 'example-3', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
+  { id: 'example-4', give: 'CAD', receive: 'NGN', amount: 4000, rate: 1050, postedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString() }
 ];
 const assets = {
   '/': ['index.html', 'text/html; charset=utf-8'],

@@ -25,8 +25,11 @@
 .form-grid .currency-select-wrap{height:44px;margin-top:8px;padding:0 12px;border:1px solid #e8ede6;border-radius:6px;background:#fff}
 .form-grid .currency-select-wrap select{border:0;padding:0;background:transparent}
 .swap-row{justify-content:center;margin:8px 0}
-.swap-row button{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;color:#438466;font-size:12px;font-weight:700}
-.swap-row button span{font-size:18px}
+.swap-row button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;border:1px solid #e9eee7;border-radius:50%;background:#fff;box-shadow:none;color:#438466;font-size:12px;font-weight:700;transform:translateY(12.5px);transition:background-color .15s,border-color .15s}
+.swap-row button:hover{background:#f7faf5;border-color:#dfe8de}
+.swap-row button:active{background:#eef5eb}
+.swap-row button:focus-visible{outline:2px solid #438466;outline-offset:2px}
+.swap-row button span{display:grid;width:20px;height:20px;place-items:center;font-size:18px;line-height:1}
 .offer-card{grid-template-columns:minmax(150px,1.3fr) repeat(4,minmax(110px,1fr)) auto;align-items:center;gap:16px}
 .offer-card .button{white-space:nowrap}
 .person-avatar{flex:0 0 38px}
@@ -60,6 +63,23 @@
 .currency-option-name{color:#718078;font-size:12px}
 .currency-option-check{width:20px;color:#438466;font-weight:800;text-align:center}
 .currency-empty{margin:16px 0 4px;color:#718078;font-size:13px}
+.desktop-search-label{display:inline}
+.mobile-search-label{display:none}
+.field-error{display:none;margin:5px 0 0;color:#a23a35;font-size:12px;line-height:1.35}
+.field-error:not(:empty){display:block}
+.currency-trigger[aria-invalid="true"]{outline:2px solid #b94a45;outline-offset:2px;border-radius:4px}
+.search-summary:not([hidden]){display:grid;gap:10px;margin:0 0 14px;padding:13px 14px;border:1px solid #dfe8de;border-radius:8px;background:#fff}
+.search-summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#search-summary-text{margin:0;color:#17362a;font-size:14px;font-weight:700;line-height:1.4}
+#edit-search{min-width:72px;min-height:40px}
+.post-request-button{width:100%;min-height:42px}
+@media(max-width:650px){
+  #search-form.is-collapsed{display:none}
+  .desktop-search-label{display:none}
+  .mobile-search-label{display:inline}
+  #status:empty{display:none}
+  .search-summary:not([hidden]){margin-bottom:12px}
+}
 @media(max-width:850px){.offer-card{grid-template-columns:1fr 1fr 1fr}.offer-card .person{grid-column:1/-1}.offer-card .button{justify-self:stretch}}
 @media(max-width:650px){
   .header{height:60px}
@@ -77,8 +97,8 @@
   .input-group .currency-select-wrap{flex-basis:94px;padding:0 6px}
   .currency-select-wrap{gap:5px}
   .swap-row{height:32px;margin:2px 0}
-  .swap-row button{width:32px;height:32px;padding:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px #172c2415}
-  .swap-row button span{font-size:19px}
+  .swap-row button{width:32px;height:32px;padding:0;border-radius:50%}
+  .swap-row button span{width:100%;height:100%;font-size:19px}
   .search-button{height:44px;min-height:44px;margin-top:8px}
   .card-footnote{display:none}
   .matches-section{padding:20px 0 38px}

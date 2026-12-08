@@ -2,7 +2,8 @@
 
 A mobile-friendly currency exchange matching MVP. Browse offers in the opposite
 direction to your exchange, compare rates, or post an offer for others to find.
-People contact each other directly by email; the app does not process payments.
+Public listings show the poster's chosen display name. Email is stored with an
+offer but is excluded from public listing and creation responses.
 
 ## Run locally
 
@@ -20,5 +21,7 @@ deploying. The included example offers are illustrative and cannot be contacted.
 
 This is a prototype, not a financial service: offers and users are not verified,
 rates are not live, and there is no payment handling, authentication, moderation,
-or offer removal. Email addresses entered when posting are publicly visible.
-Do not use it for real transactions without appropriate safeguards.
+member profile or completed-exchange data, match acceptance, counteroffers, or
+offer removal. Profile details and member actions require a secure sign-in and
+backend session, which are not implemented. Do not use it for real transactions
+without appropriate safeguards.

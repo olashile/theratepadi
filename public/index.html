@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8f9f5">
   <title>TheRatePadi — exchange better, together</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./marketplace.css?v=16">
+  <link rel="stylesheet" href="./marketplace.css?v=18">
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -34,15 +34,15 @@
         <label for="search-receive">I want</label>
         <div class="input-group receive-group"><div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select id="search-receive" aria-label="Currency I want" required></select></div></div>
         <p class="field-error" id="search-currency-error" aria-live="polite"></p>
-        <button class="button button-green search-button" type="submit"><span class="desktop-search-label">Find my matches</span><span class="mobile-search-label">Show offers</span><span aria-hidden="true">→</span></button>
+        <button class="button button-green search-button" type="submit">Show offers <span aria-hidden="true">→</span></button>
         <p class="card-footnote"><span>✦</span> No hidden fees. Just people helping people.</p>
       </form>
     </section>
 
     <section class="matches-section" id="matches">
       <div class="container">
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> DEMO · SAMPLE OFFERS</div><h2>CAD ↔ NGN offers<span class="brand-dot">.</span></h2><p>Compare the numbers, then try the next step with dummy data.</p></div><button class="text-button" type="button" data-open-offer>+ &nbsp; Post your own offer</button></div>
-        <div class="results-bar"><div><strong id="results-title">Available matches</strong><span id="results-count" class="count"></span></div><span class="sort-label">Best rate first <span>↓</span></span></div>
+        <div class="offers-heading"><h2>CAD ↔ NGN offers</h2><span class="demo-badge" id="demo-label" hidden>Demo · Sample offers</span></div>
+        <p class="member-access-note">Sign in to see member profiles</p>
         <div id="search-summary" class="search-summary" hidden aria-live="polite">
           <div class="search-summary-heading"><span class="search-summary-owner">Your search</span><button class="button button-outline" id="edit-search" type="button">Edit</button></div>
           <div class="search-summary-route">
@@ -53,25 +53,32 @@
           <button class="button button-outline post-request-button" id="post-this-request" type="button" data-post-request hidden>Post this request</button>
         </div>
         <div id="status" class="status" role="status" aria-live="polite"></div>
+        <div class="results-toolbar">
+          <strong id="results-count" aria-live="polite"></strong>
+          <label class="sort-control"><span class="visually-hidden">Sort offers</span><select id="sort-offers" aria-label="Sort offers"><option value="payout">Highest payout first</option><option value="lowest-payout">Lowest payout first</option><option value="newest">Newest first</option></select></label>
+        </div>
         <div id="offers" class="offers"></div>
         <p class="example-note">Rates are estimates. Verify details and agree on a safe way to exchange.</p>
       </div>
     </section>
 
-    <section class="how container" id="how-it-works">
-      <div class="how-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> SIMPLE BY DESIGN</div><h2>Exchange without<br>the headache<span class="brand-dot">.</span></h2><p>Good things happen when we help each other out.</p></div>
-      <div class="steps"><div><span>01</span><h3>Tell us what you need</h3><p>Choose the currencies and amount you want to exchange.</p></div><div><span>02</span><h3>Find your match</h3><p>Browse offers from people exchanging in the other direction.</p></div><div><span>03</span><h3>Connect directly</h3><p>Contact a match and agree on the details together.</p></div></div>
-    </section>
+    <details class="how container" id="how-it-works" open>
+      <summary>How RatePadi works</summary>
+      <div class="how-content">
+        <div class="how-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> SIMPLE BY DESIGN</div><h2>Exchange without<br>the headache<span class="brand-dot">.</span></h2><p>Good things happen when we help each other out.</p></div>
+        <div class="steps"><div><span>01</span><h3>Tell us what you need</h3><p>Choose the currencies and amount you want to exchange.</p></div><div><span>02</span><h3>Find your offer</h3><p>Browse people exchanging in the other direction.</p></div><div><span>03</span><h3>Connect directly</h3><p>Review an offer and agree on details together.</p></div></div>
+      </div>
+    </details>
   </main>
   <footer><div class="container footer-inner"><a class="brand" href="./"><span class="brand-mark">↗</span><span>theratepadi<span class="brand-dot">.</span></span></a><p>Better rates are better together.</p><span>Made for your money moves ✳</span></div></footer>
 
   <dialog id="offer-dialog">
     <form id="offer-form">
       <div class="dialog-heading"><div><span class="mini-label">JOIN THE MARKETPLACE</span><h2>Post an offer</h2></div><button class="close-button" type="button" id="close-dialog" aria-label="Close">×</button></div>
-      <p class="dialog-copy">Tell others what you have and the rate you want. Your email will be visible to anyone using this marketplace.</p>
+      <p class="dialog-copy">Your public display name and offer details appear on the board. Your email is kept private and is not included in public listings.</p>
       <p class="static-demo-notice" id="offer-mode-notice" role="status" hidden>Preview mode: offers can’t be saved here. Run the app server to post an offer.</p>
       <div class="form-grid">
-        <label>Your name<input name="name" required minlength="2" maxlength="50" placeholder="e.g. Alex"></label>
+        <label>Public display name<input name="displayName" required minlength="2" maxlength="50" placeholder="e.g. Alex"></label>
         <label>Email address<input name="email" type="email" required maxlength="254" placeholder="you@example.com"></label>
         <label>I have<div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select name="give" id="offer-give"></select></div></label>
         <label>I want<div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select name="receive" id="offer-receive"></select></div></label>
@@ -85,8 +92,9 @@
   </dialog>
   <dialog id="match-dialog">
     <div class="dialog-heading"><div><span class="mini-label">DEMO MATCH</span><h2 id="match-title">Review this match</h2></div><button class="close-button" type="button" id="close-match" aria-label="Close">×</button></div>
+      <div class="dialog-heading"><div><span class="mini-label">OFFER DETAILS</span><h2 id="match-title">Review this offer</h2></div><button class="close-button" type="button" id="close-match" aria-label="Close">×</button></div>
     <p class="dialog-copy" id="match-summary"></p>
-    <p class="profile-note">Member profile details are hidden until login. Login is not connected in this demo.</p>
+    <p class="profile-note">Sign in to view membership level and completed exchanges. Contact and payment details are never shown on the public board.</p>
     <div class="match-followup" id="match-followup" hidden>
       <strong>Demo step complete</strong>
       <p>Your sample request is ready. Nothing was sent and no exchange was started.</p>

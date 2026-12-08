@@ -7,6 +7,12 @@ const searchReceive = $('#search-receive');
 const offerGive = $('#offer-give');
 const offerReceive = $('#offer-receive');
 const dialog = $('#offer-dialog');
+const staticDemo = window.location.hostname === 'github.io' || window.location.hostname.endsWith('.github.io');
+const exampleOffers = [
+  { id: 'example-1', name: 'Amara O.', give: 'NGN', receive: 'GBP', amount: 2850000, rate: 1 / 1900, example: true },
+  { id: 'example-2', name: 'David K.', give: 'NGN', receive: 'GBP', amount: 4500000, rate: 1 / 1885, example: true },
+  { id: 'example-3', name: 'Tola A.', give: 'NGN', receive: 'GBP', amount: 1500000, rate: 1 / 1870, example: true }
+];
 let offers = [];
 
 for (const select of [searchGive, searchReceive, offerGive, offerReceive]) {
@@ -18,6 +24,13 @@ searchGive.value = 'GBP';
 searchReceive.value = 'NGN';
 offerGive.value = 'NGN';
 offerReceive.value = 'GBP';
+
+if (staticDemo) {
+  document.querySelectorAll('[data-open-offer]').forEach(button => {
+    button.disabled = true;
+    button.title = 'Posting is unavailable in this static preview.';
+  });
+}
 
 function format(number, maximumFractionDigits = 2) {
   if (number !== 0 && Math.abs(number) < 0.01) maximumFractionDigits = 14;
@@ -54,7 +67,10 @@ function renderOffers() {
   const matches = offers.filter(offer => offer.give === receive && offer.receive === give && offer.amount * offer.rate >= amount)
     .sort((a, b) => a.rate - b.rate);
   $('#results-count').textContent = `${matches.length} ${matches.length === 1 ? 'offer' : 'offers'}`;
-  $('#status').textContent = matches.length ? '' : 'No matches for this amount yet. Try another amount or post an offer.';
+  const demoNotice = staticDemo ? 'Static preview: sample offers only; posting requires the app server.' : '';
+  $('#status').textContent = matches.length
+    ? demoNotice
+    : `No matches for this amount yet. Try another amount or post an offer.${demoNotice ? ` ${demoNotice}` : ''}`;
 
   for (const offer of matches) {
     const card = element('article', 'offer-card');
@@ -85,6 +101,12 @@ function renderOffers() {
 }
 
 async function loadOffers() {
+  if (staticDemo) {
+    offers = exampleOffers;
+    renderOffers();
+    return;
+  }
+
   try {
     const response = await fetch('/api/offers');
     if (!response.ok) throw new Error('Unable to load offers');

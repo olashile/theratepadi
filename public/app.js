@@ -9,6 +9,9 @@ const searchForm = $('#search-form');
 const searchAmount = $('#search-amount');
 const searchSummary = $('#search-summary');
 const postThisRequest = $('#post-this-request');
+const sortOffersSelect = $('#sort-offers');
+const demoLabel = $('#demo-label');
+const howSection = $('#how-it-works');
 const offerGive = $('#offer-give');
 const offerReceive = $('#offer-receive');
 const dialog = $('#offer-dialog');
@@ -19,10 +22,11 @@ const currencyOptions = $('#currency-options');
 const mobileSearchLayout = window.matchMedia('(max-width: 650px)');
 const staticDemo = window.location.hostname === 'github.io' || window.location.hostname.endsWith('.github.io');
 const exampleOffers = [
-  { id: 'example-1', give: 'NGN', receive: 'CAD', amount: 2850000, rate: 1 / 1100, postedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString() },
-  { id: 'example-2', give: 'NGN', receive: 'CAD', amount: 4500000, rate: 1 / 1080, postedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString() },
-  { id: 'example-3', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
-  { id: 'example-4', give: 'CAD', receive: 'NGN', amount: 4000, rate: 1050, postedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString() }
+  { id: 'example-1', displayName: 'Amara O.', give: 'NGN', receive: 'CAD', amount: 2850000, rate: 1 / 1100, postedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(), example: true },
+  { id: 'example-2', displayName: 'David K.', give: 'NGN', receive: 'CAD', amount: 4500000, rate: 1 / 1080, postedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), example: true },
+  { id: 'example-3', displayName: 'Tola A.', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), example: true },
+  { id: 'example-4', displayName: 'Nneka M.', give: 'CAD', receive: 'NGN', amount: 4000, rate: 1050, postedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(), example: true },
+  { id: 'example-5', displayName: 'Olu A.', give: 'CAD', receive: 'NGN', amount: 3000, rate: 1000, postedAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(), example: true }
 ];
 let offers = [];
 let activeCurrencySelect;
@@ -185,11 +189,11 @@ function validateSearch() {
 }
 
 function formatSearchAmount(amount, currency) {
-  return `${currencySymbols[currency] || currency}${format(amount)}`;
+  return formatCurrency(amount, currency);
 }
 
 function updateSearchPresentation() {
-  const collapsed = Boolean(submittedSearch && searchCollapsed && mobileSearchLayout.matches);
+  const collapsed = Boolean(submittedSearch && searchCollapsed);
   searchForm.classList.toggle('is-collapsed', collapsed);
   searchSummary.hidden = !collapsed;
   if (collapsed) {
@@ -199,11 +203,14 @@ function updateSearchPresentation() {
     $('#search-summary-receive-flag').setAttribute('href', `./flags.svg#flag-${currencyFlags[submittedSearch.receive]}`);
   }
 }
-
 searchAmount.addEventListener('input', () => setSearchError(searchAmount, $('#search-amount-error'), ''));
 searchGive.addEventListener('change', () => setSearchError(searchReceive.parentElement.querySelector('.currency-trigger'), $('#search-currency-error'), ''));
 searchReceive.addEventListener('change', () => setSearchError(searchReceive.parentElement.querySelector('.currency-trigger'), $('#search-currency-error'), ''));
-mobileSearchLayout.addEventListener('change', updateSearchPresentation);
+function updateHowSection() {
+  howSection.open = !mobileSearchLayout.matches;
+}
+updateHowSection();
+mobileSearchLayout.addEventListener('change', updateHowSection);
 
 if (staticDemo) {
   document.querySelectorAll('[data-open-offer]').forEach(button => {
@@ -218,6 +225,23 @@ if (staticDemo) {
 function format(number, maximumFractionDigits = 2) {
   if (number !== 0 && Math.abs(number) < 0.01) maximumFractionDigits = 14;
   return new Intl.NumberFormat('en', { maximumFractionDigits }).format(number);
+}
+
+function formatCurrency(number, currency) {
+  const maximumFractionDigits = number !== 0 && Math.abs(number) < 0.01 ? 14 : 2;
+  const minimumFractionDigits = Number.isInteger(number) ? 0 : Math.min(2, maximumFractionDigits);
+  const formatted = new Intl.NumberFormat('en', { minimumFractionDigits, maximumFractionDigits }).format(number);
+  return `${currencySymbols[currency] || `${currency} `}${formatted}`;
+}
+
+function formatExchangeRate(number, currency) {
+  const maximumFractionDigits = number !== 0 && Math.abs(number) < 0.000001 ? 14 : 6;
+  const formatted = new Intl.NumberFormat('en', { maximumFractionDigits }).format(number);
+  return `${currencySymbols[currency] || `${currency} `}${formatted}`;
+}
+
+function updateDemoLabel() {
+  demoLabel.hidden = !staticDemo && !offers.some(offer => offer.example);
 }
 
 function postedTime(value) {
@@ -255,50 +279,54 @@ function renderOffers(search = submittedSearch || readSearchValues()) {
   list.replaceChildren();
   postThisRequest.hidden = true;
   status.classList.remove('has-matches', 'no-matches');
-  $('#results-title').textContent = `${give} → ${receive} matches`;
   if (give === receive || !Number.isFinite(amount) || amount <= 0) {
     $('#results-count').textContent = '';
     status.textContent = 'Choose two different currencies and enter an amount greater than zero.';
     return;
   }
 
-  const matches = offers.filter(offer => offer.give === receive && offer.receive === give && offer.amount * offer.rate >= amount)
-    .sort((a, b) => a.rate - b.rate);
+  const matches = offers.filter(offer => offer.give === receive && offer.receive === give && offer.amount * offer.rate >= amount);
+  matches.sort((a, b) => {
+    if (sortOffersSelect.value === 'newest') return Date.parse(b.postedAt || 0) - Date.parse(a.postedAt || 0);
+    const payoutDifference = amount / b.rate - amount / a.rate;
+    return sortOffersSelect.value === 'lowest-payout' ? -payoutDifference : payoutDifference;
+  });
   $('#results-count').textContent = `${matches.length} ${matches.length === 1 ? 'offer' : 'offers'}`;
   status.textContent = matches.length
-    ? submittedSearch ? `${matches.length} ${matches.length === 1 ? 'offer' : 'offers'} available below.` : ''
+    ? submittedSearch ? 'Offers are listed below.' : ''
     : submittedSearch ? `No offers match ${formatSearchAmount(amount, give)} yet.` : '';
   status.classList.toggle('has-matches', matches.length > 0 && Boolean(submittedSearch));
   status.classList.toggle('no-matches', matches.length === 0 && Boolean(submittedSearch));
-  postThisRequest.hidden = matches.length > 0 || !submittedSearch || !mobileSearchLayout.matches;
+  postThisRequest.hidden = matches.length > 0 || !submittedSearch;
 
   for (const offer of matches) {
     const card = element('article', 'offer-card');
-    const person = element('div', 'person');
-    person.append(element('div', 'person-avatar', '?'));
-    const personInfo = element('div');
-    personInfo.append(element('strong', '', 'Member profile'), element('span', 'person-sub', 'Available after login'));
-    person.append(personInfo);
+    const displayName = offer.displayName || 'Member';
+    const member = element('div', 'offer-member');
+    const memberHeading = element('div', 'offer-member-heading');
+    const memberName = element('strong', 'offer-member-name', displayName);
+    const posted = element('time', 'offer-posted', `Posted ${postedTime(offer.postedAt)}`);
+    if (offer.postedAt) posted.dateTime = offer.postedAt;
+    memberHeading.append(memberName, posted);
+    member.append(memberHeading, element('span', 'offer-member-rate', `${displayName}'s rate`));
 
-    const rate = element('div', 'offer-detail rate-detail');
-    rate.append(element('span', 'detail-label', 'RATE'), element('strong', '', `1 ${give} = ${format(1 / offer.rate, 2)} ${receive}`));
-    const available = element('div', 'offer-detail');
-    available.append(element('span', 'detail-label', 'AVAILABLE'), element('strong', '', `${format(offer.amount)} ${offer.give}`));
     const result = element('div', 'offer-detail result-detail');
-    result.append(element('span', 'detail-label', 'YOU RECEIVE'), element('strong', '', `${format(amount / offer.rate)} ${receive}`));
-    const time = element('div', 'offer-detail time-detail');
-    time.append(element('span', 'detail-label', 'POSTED'), element('strong', '', postedTime(offer.postedAt)));
-    const action = element('button', 'button button-outline', 'View match');
+    result.append(element('span', 'detail-label', 'YOU RECEIVE'), element('strong', '', formatCurrency(amount / offer.rate, receive)));
+    const rate = element('div', 'offer-detail rate-detail');
+    rate.append(element('span', 'detail-label', 'EXCHANGE RATE'), element('strong', '', `${formatCurrency(1, give)} = ${formatExchangeRate(1 / offer.rate, receive)}`));
+    const available = element('div', 'offer-detail');
+    available.append(element('span', 'detail-label', 'AVAILABLE AMOUNT'), element('strong', '', formatCurrency(offer.amount, offer.give)));
+    const action = element('button', 'button button-outline', 'View offer');
     action.type = 'button';
-    action.addEventListener('click', () => openMatch(offer, amount, give, receive));
-    card.append(person, rate, available, result, time, action);
+    action.addEventListener('click', () => openOfferPreview(offer, amount, give, receive));
+    card.append(member, result, rate, available, action);
     list.append(card);
   }
 }
 
-function openMatch(offer, amount, give, receive) {
-  $('#match-title').textContent = `${format(amount)} ${give} for ${receive}`;
-  $('#match-summary').textContent = `At this sample rate, you would receive about ${format(amount / offer.rate)} ${receive}. The offer has ${format(offer.amount)} ${offer.give} available and was posted ${postedTime(offer.postedAt).toLowerCase()}.`;
+function openOfferPreview(offer, amount, give, receive) {
+  $('#match-title').textContent = `${offer.displayName || 'Member'}'s offer`;
+  $('#match-summary').textContent = `You receive about ${formatCurrency(amount / offer.rate, receive)} at this rate. ${formatCurrency(offer.amount, offer.give)} is available. Posted ${postedTime(offer.postedAt).toLowerCase()}.`;
   $('#match-followup').hidden = true;
   $('#match-continue').hidden = false;
   matchDialog.showModal();
@@ -307,6 +335,7 @@ function openMatch(offer, amount, give, receive) {
 async function loadOffers() {
   if (staticDemo) {
     offers = exampleOffers;
+    updateDemoLabel();
     renderOffers();
     return;
   }
@@ -315,6 +344,7 @@ async function loadOffers() {
     const response = await fetch('/api/offers');
     if (!response.ok) throw new Error('Unable to load offers');
     offers = await response.json();
+    updateDemoLabel();
     renderOffers();
   } catch {
     $('#status').textContent = 'Could not load offers. Please refresh and try again.';
@@ -325,17 +355,13 @@ searchForm.addEventListener('submit', event => {
   event.preventDefault();
   if (!validateSearch()) return;
   submittedSearch = readSearchValues();
-  searchCollapsed = mobileSearchLayout.matches;
+  searchCollapsed = true;
   renderOffers(submittedSearch);
   updateSearchPresentation();
-  if (searchCollapsed) {
-    requestAnimationFrame(() => {
-      $('#matches').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      $('#edit-search').focus({ preventScroll: true });
-    });
-  } else {
-    $('#matches').scrollIntoView({ behavior: 'smooth' });
-  }
+  requestAnimationFrame(() => {
+    $('#matches').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#edit-search').focus({ preventScroll: true });
+  });
 });
 $('#edit-search').addEventListener('click', () => {
   if (!submittedSearch) return;
@@ -364,6 +390,7 @@ postThisRequest.addEventListener('click', () => {
   $('#form-error').textContent = '';
   dialog.showModal();
 });
+sortOffersSelect.addEventListener('change', () => renderOffers(submittedSearch || readSearchValues()));
 $('#swap').addEventListener('click', () => {
   [searchGive.value, searchReceive.value] = [searchReceive.value, searchGive.value];
   updateCurrencyFlag(searchGive);
@@ -416,17 +443,13 @@ $('#offer-form').addEventListener('submit', async event => {
     updateSearchPrefix();
     searchAmount.value = Math.min(1, data.amount * data.rate);
     submittedSearch = readSearchValues();
-    searchCollapsed = mobileSearchLayout.matches;
+    searchCollapsed = true;
     updateSearchPresentation();
     await loadOffers();
-    if (searchCollapsed) {
-      requestAnimationFrame(() => {
-        $('#matches').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        $('#edit-search').focus({ preventScroll: true });
-      });
-    } else {
-      $('#matches').scrollIntoView({ behavior: 'smooth' });
-    }
+    requestAnimationFrame(() => {
+      $('#matches').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#edit-search').focus({ preventScroll: true });
+    });
   } catch (error) {
     $('#form-error').textContent = error.message || 'Could not post your offer. Please try again.';
   } finally {

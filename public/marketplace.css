@@ -65,8 +65,7 @@
 .currency-option-name{color:#718078;font-size:12px}
 .currency-option-check{width:20px;color:#438466;font-weight:800;text-align:center}
 .currency-empty{margin:16px 0 4px;color:#718078;font-size:13px}
-.desktop-search-label{display:inline}
-.mobile-search-label{display:none}
+#search-form.is-collapsed{display:none}
 .field-error{display:none;margin:5px 0 0;color:#a23a35;font-size:12px;line-height:1.35}
 .field-error:not(:empty){display:block}
 .currency-trigger[aria-invalid="true"]{outline:2px solid #b94a45;outline-offset:2px;border-radius:4px}
@@ -89,9 +88,6 @@
 #edit-search{min-width:72px;min-height:40px}
 .post-request-button{width:100%;min-height:42px}
 @media(max-width:650px){
-  #search-form.is-collapsed{display:none}
-  .desktop-search-label{display:none}
-  .mobile-search-label{display:inline}
   #status:empty{display:none}
   .search-summary:not([hidden]){margin-bottom:12px;padding:12px}
 }
@@ -133,4 +129,70 @@
   #match-dialog{padding:20px}
   #currency-picker-dialog{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:82vh;margin:0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0}
   .currency-options{max-height:calc(82vh - 170px)}
+}
+
+.offers-heading{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+.offers-heading h2{margin:0;color:#17362a;font-size:26px;line-height:1.2}
+.demo-badge{padding:5px 8px;border:1px solid #d5e4d8;border-radius:4px;color:#438466;font-size:10px;font-weight:800;line-height:1.2}
+.member-access-note{margin:0 0 14px;color:#58695d;font-size:12px;line-height:1.4}
+.results-toolbar{display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid #dfe8de}
+#results-count{color:#344d3d;font-size:13px;font-weight:800}
+.sort-control{position:relative;display:block}
+.sort-control select{min-height:38px;max-width:100%;padding:7px 30px 7px 10px;border:1px solid #dfe8de;border-radius:6px;appearance:none;background:#fff;color:#344d3d;font-size:12px;font-weight:700;cursor:pointer}
+.sort-control::after{position:absolute;top:14px;right:11px;width:7px;height:7px;border-right:1.5px solid #52665a;border-bottom:1.5px solid #52665a;content:"";pointer-events:none;transform:rotate(45deg)}
+.sort-control select:focus-visible,.offer-card .button:focus-visible{outline:2px solid #438466;outline-offset:2px}
+.offers{display:grid;gap:10px}
+.offer-card{display:grid;grid-template-columns:minmax(150px,1.15fr) minmax(160px,1.2fr) minmax(140px,1fr) minmax(100px,.7fr);align-items:center;gap:12px;padding:14px;border:1px solid #dfe8de;border-radius:8px;background:#fff}
+.offer-member{display:grid;grid-column:1/-1;gap:3px;min-width:0;padding-bottom:9px;border-bottom:1px solid #edf1ec}
+.offer-member-heading{display:flex;min-width:0;align-items:baseline;justify-content:space-between;gap:12px}
+.offer-member-name{min-width:0;color:#253b2d;font-size:13px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.offer-posted{flex:0 0 auto;color:#52665a;font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap}
+.offer-member-rate{color:#607365;font-size:10px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.offer-card .offer-detail{display:flex;min-width:0;flex-direction:column;justify-content:center;gap:5px}
+.offer-card .detail-label{color:#5d6e61;font-size:9px;font-weight:800;letter-spacing:.7px;line-height:1.25}
+.offer-card .offer-detail strong{color:#263d2e;font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.offer-card .result-detail strong{color:#173b2c;font-size:19px;font-weight:800;line-height:1.2}
+.offer-card .time-detail{color:#52665a;font-size:12px;font-weight:600;line-height:1.4}
+.offer-card .button{width:100%;min-height:40px;justify-self:stretch;padding:9px 10px;white-space:normal}
+.how{display:block;width:min(1120px,calc(100% - 48px));margin:0 auto;padding:42px 0}
+.how>summary{display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:12px;color:#17362a;font-size:17px;font-weight:800;cursor:pointer;list-style:none}
+.how>summary::-webkit-details-marker{display:none}
+.how>summary::after{width:8px;height:8px;border-right:2px solid #438466;border-bottom:2px solid #438466;content:"";transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.how[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
+.how-content{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.8fr);align-items:start;gap:48px;padding-top:20px}
+.how .how-intro h2{margin:14px 0;font-size:30px}
+.how .steps{margin:0}
+@media(max-width:850px) and (min-width:651px){
+  .offer-card{grid-template-columns:minmax(145px,1.1fr) minmax(140px,1.1fr) minmax(125px,1fr) minmax(88px,.7fr);gap:9px;padding:12px}
+  .offer-card .result-detail strong{font-size:17px}
+  .offer-card .button{padding:8px 6px;font-size:11px}
+  .how-content{grid-template-columns:minmax(190px,.75fr) minmax(0,1.6fr);gap:28px}
+  .steps{gap:16px}
+}
+@media(max-width:650px){
+  .offers-heading{gap:8px;margin-bottom:6px}
+  .offers-heading h2{font-size:22px}
+  .demo-badge{padding:4px 6px;font-size:9px}
+  .member-access-note{margin-bottom:10px;font-size:11px}
+  .results-toolbar{min-height:40px;margin-bottom:9px;padding-bottom:7px}
+  .sort-control select{min-height:36px;padding:6px 27px 6px 8px;font-size:11px}
+  .sort-control::after{top:13px;right:9px}
+  .offers{gap:8px}
+  .offer-card{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"member member" "payout action" "rate available";gap:8px 12px;padding:10px}
+  .offer-member{padding-bottom:7px}
+  .offer-member-name{font-size:12px}
+  .offer-posted{font-size:10px}
+  .offer-member-rate{font-size:9px}
+  .offer-card .offer-member{grid-area:member}
+  .offer-card .result-detail{grid-area:payout;padding:0;border-bottom:0}
+  .offer-card .result-detail strong{font-size:21px}
+  .offer-card .rate-detail{grid-area:rate;min-width:0}
+  .offer-card .offer-detail:not(.result-detail):not(.rate-detail){grid-area:available;min-width:0}
+  .offer-card .button{grid-area:action;align-self:center;min-height:44px;margin:0}
+  .how{width:calc(100% - 32px);padding:20px 0 28px}
+  .how>summary{min-height:44px;font-size:15px}
+  .how-content{display:block;padding-top:18px}
+  .how .how-intro{display:none}
+  .how .steps{grid-template-columns:1fr;gap:16px;margin:0}
+  .how .steps>div{padding-bottom:12px;border-bottom:1px solid #e1e9df}
 }

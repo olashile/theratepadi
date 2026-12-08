@@ -7,13 +7,15 @@ const port = process.env.PORT || 3000;
 const dataFile = path.join(__dirname, 'data', 'offers.json');
 const currencies = ['GBP', 'NGN', 'USD', 'EUR', 'CAD'];
 const examples = [
-  { id: 'example-1', name: 'Amara O.', give: 'NGN', receive: 'GBP', amount: 2850000, rate: 1 / 1900, example: true },
-  { id: 'example-2', name: 'David K.', give: 'NGN', receive: 'GBP', amount: 4500000, rate: 1 / 1885, example: true },
-  { id: 'example-3', name: 'Tola A.', give: 'NGN', receive: 'GBP', amount: 1500000, rate: 1 / 1870, example: true }
+  { id: 'example-1', give: 'NGN', receive: 'CAD', amount: 2850000, rate: 1 / 1100, postedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString() },
+  { id: 'example-2', give: 'NGN', receive: 'CAD', amount: 4500000, rate: 1 / 1080, postedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString() },
+  { id: 'example-3', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() }
 ];
 const assets = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+  '/marketplace.css': ['marketplace.css', 'text/css; charset=utf-8'],
+  '/flags.svg': ['flags.svg', 'image/svg+xml'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8']
 };
 
@@ -44,7 +46,10 @@ http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'GET' && url.pathname === '/api/offers') {
     try {
-      return sendJson(res, 200, [...examples, ...readOffers()]);
+      const publicOffers = [...examples, ...readOffers()].map(({ id, give, receive, amount, rate, postedAt }) => ({
+        id, give, receive, amount, rate, postedAt
+      }));
+      return sendJson(res, 200, publicOffers);
     } catch {
       return sendJson(res, 500, { error: 'Could not load offers.' });
     }
@@ -62,7 +67,8 @@ http.createServer((req, res) => {
         if (!validOffer(input)) return sendJson(res, 400, { error: 'Please enter valid offer details.' });
         const offer = {
           id: randomUUID(), name: input.name.trim(), email: input.email.trim(),
-          give: input.give, receive: input.receive, amount: input.amount, rate: input.rate
+          give: input.give, receive: input.receive, amount: input.amount, rate: input.rate,
+          postedAt: new Date().toISOString()
         };
         const offers = readOffers();
         offers.push(offer);

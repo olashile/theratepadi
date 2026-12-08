@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f8f9f5">
   <title>TheRatePadi — exchange better, together</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./marketplace.css?v=3">
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -20,18 +21,17 @@
   <main>
     <section class="hero container">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> A SMARTER WAY TO EXCHANGE</div>
-        <h1>Good rates.<br>Better <em>together.</em></h1>
-        <p>Exchange currency on your terms. Find people looking to swap, agree on a rate, and make your money go further.</p>
-        <div class="hero-note"><span class="avatar-stack"><b>A</b><b>T</b><b>O</b></span><span>Made for people, <strong>not middlemen.</strong></span></div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> CANADA TO NIGERIA</div>
+        <h1>Compare CAD and NGN offers.</h1>
+        <p>See the rate, estimated payout, available amount, and how recently each offer was posted.</p>
       </div>
       <form class="exchange-card" id="search-form">
-        <div class="card-heading"><div><span class="mini-label">LET'S FIND YOUR MATCH</span><h2>What are you exchanging?</h2></div><span class="card-icon">↗</span></div>
-        <label for="search-amount">You send</label>
-        <div class="input-group"><input id="search-amount" type="number" min="0" step="any" value="500" required><select id="search-give" aria-label="Currency you send"></select></div>
-        <div class="swap-row"><span></span><button type="button" id="swap" aria-label="Swap currencies">⇅</button></div>
-        <label for="search-receive">You want</label>
-        <div class="input-group receive-group"><span>Choose currency</span><select id="search-receive" aria-label="Currency you want"></select></div>
+        <div class="card-heading"><div><span class="mini-label">YOUR SEARCH</span><h2>Set your amount</h2></div><span class="card-icon">↗</span></div>
+        <label for="search-amount">I have</label>
+        <div class="input-group"><span class="currency-prefix">C$</span><input id="search-amount" type="number" min="0" step="any" value="500" required><div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select id="search-give" aria-label="Currency I have"></select></div></div>
+        <div class="swap-row"><span></span><button type="button" id="swap" aria-label="Reverse currencies" title="Reverse currencies"><span aria-hidden="true">⇅</span></button></div>
+        <label for="search-receive">I want</label>
+        <div class="input-group receive-group"><div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select id="search-receive" aria-label="Currency I want"></select></div></div>
         <button class="button button-green search-button" type="submit">Find my matches <span>→</span></button>
         <p class="card-footnote"><span>✦</span> No hidden fees. Just people helping people.</p>
       </form>
@@ -39,11 +39,11 @@
 
     <section class="matches-section" id="matches">
       <div class="container">
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> THE MARKETPLACE</div><h2>Find your kind of exchange<span class="brand-dot">.</span></h2><p>Real people. Rates that make sense. Find an offer that works for you.</p></div><button class="text-button" type="button" data-open-offer>+ &nbsp; Post your own offer</button></div>
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> DEMO · SAMPLE OFFERS</div><h2>CAD ↔ NGN offers<span class="brand-dot">.</span></h2><p>Compare the numbers, then try the next step with dummy data.</p></div><button class="text-button" type="button" data-open-offer>+ &nbsp; Post your own offer</button></div>
         <div class="results-bar"><div><strong id="results-title">Available matches</strong><span id="results-count" class="count"></span></div><span class="sort-label">Best rate first <span>↓</span></span></div>
         <div id="status" class="status" role="status" aria-live="polite"></div>
         <div id="offers" class="offers"></div>
-        <p class="example-note">Example offers are for illustration only. Always verify the details and agree on a safe way to exchange.</p>
+        <p class="example-note">Rates are estimates. Verify details and agree on a safe way to exchange.</p>
       </div>
     </section>
 
@@ -61,8 +61,8 @@
       <div class="form-grid">
         <label>Your name<input name="name" required minlength="2" maxlength="50" placeholder="e.g. Alex"></label>
         <label>Email address<input name="email" type="email" required maxlength="254" placeholder="you@example.com"></label>
-        <label>I have<select name="give" id="offer-give"></select></label>
-        <label>I want<select name="receive" id="offer-receive"></select></label>
+        <label>I have<div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select name="give" id="offer-give"></select></div></label>
+        <label>I want<div class="currency-select-wrap"><span class="currency-flag" aria-hidden="true"></span><select name="receive" id="offer-receive"></select></div></label>
         <label>Amount I have<input name="amount" type="number" min="0.01" max="1000000000000" step="any" required placeholder="e.g. 1000"></label>
         <label>Rate I want <span id="rate-label"></span><input name="rate" type="number" min="0.000000000001" max="1000000000000" step="any" required placeholder="e.g. 0.0005"></label>
       </div>
@@ -70,6 +70,23 @@
       <button class="button button-green search-button" type="submit">Post my offer <span>→</span></button>
       <p class="card-footnote">TheRatePadi does not process payments or verify users.</p>
     </form>
+  </dialog>
+  <dialog id="match-dialog">
+    <div class="dialog-heading"><div><span class="mini-label">DEMO MATCH</span><h2 id="match-title">Review this match</h2></div><button class="close-button" type="button" id="close-match" aria-label="Close">×</button></div>
+    <p class="dialog-copy" id="match-summary"></p>
+    <p class="profile-note">Member profile details are hidden until login. Login is not connected in this demo.</p>
+    <div class="match-followup" id="match-followup" hidden>
+      <strong>Demo step complete</strong>
+      <p>Your sample request is ready. Nothing was sent and no exchange was started.</p>
+    </div>
+    <button class="button button-green search-button" type="button" id="match-continue">Continue with demo <span>→</span></button>
+  </dialog>
+  <dialog id="currency-picker-dialog" aria-labelledby="currency-picker-title">
+    <div class="currency-picker-heading"><div><span class="mini-label">CURRENCY</span><h2 id="currency-picker-title">Choose a currency</h2></div><button class="close-button" type="button" id="close-currency-picker" aria-label="Close">×</button></div>
+    <label class="currency-search-label" for="currency-search">Search by name or code</label>
+    <input id="currency-search" type="search" placeholder="e.g. Canadian dollar or CAD" autocomplete="off">
+    <div id="currency-options" class="currency-options" role="listbox" aria-labelledby="currency-picker-title"></div>
+    <p id="currency-empty" class="currency-empty" hidden>No matching currencies.</p>
   </dialog>
 </body>
 </html>

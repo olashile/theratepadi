@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <title>TheRatePadi — exchange better, together</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="TheRatePadi home"><span class="brand-mark">↗</span><span>the<span class="brand-accent">rate</span>padi<span class="brand-dot">.</span></span></a>
+      <nav aria-label="Main navigation"><a class="active" href="#matches">Find a match</a><a href="#how-it-works">How it works</a></nav>
+      <button class="button button-dark header-button" type="button" data-open-offer>Post an offer <span>↗</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> A SMARTER WAY TO EXCHANGE</div>
+        <h1>Good rates.<br>Better <em>together.</em></h1>
+        <p>Exchange currency on your terms. Find people looking to swap, agree on a rate, and make your money go further.</p>
+        <div class="hero-note"><span class="avatar-stack"><b>A</b><b>T</b><b>O</b></span><span>Made for people, <strong>not middlemen.</strong></span></div>
+      </div>
+      <form class="exchange-card" id="search-form">
+        <div class="card-heading"><div><span class="mini-label">LET'S FIND YOUR MATCH</span><h2>What are you exchanging?</h2></div><span class="card-icon">↗</span></div>
+        <label for="search-amount">You send</label>
+        <div class="input-group"><input id="search-amount" type="number" min="0" step="any" value="500" required><select id="search-give" aria-label="Currency you send"></select></div>
+        <div class="swap-row"><span></span><button type="button" id="swap" aria-label="Swap currencies">⇅</button></div>
+        <label for="search-receive">You want</label>
+        <div class="input-group receive-group"><span>Choose currency</span><select id="search-receive" aria-label="Currency you want"></select></div>
+        <button class="button button-green search-button" type="submit">Find my matches <span>→</span></button>
+        <p class="card-footnote"><span>✦</span> No hidden fees. Just people helping people.</p>
+      </form>
+    </section>
+
+    <section class="matches-section" id="matches">
+      <div class="container">
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> THE MARKETPLACE</div><h2>Find your kind of exchange<span class="brand-dot">.</span></h2><p>Real people. Rates that make sense. Find an offer that works for you.</p></div><button class="text-button" type="button" data-open-offer>+ &nbsp; Post your own offer</button></div>
+        <div class="results-bar"><div><strong id="results-title">Available matches</strong><span id="results-count" class="count"></span></div><span class="sort-label">Best rate first <span>↓</span></span></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <div id="offers" class="offers"></div>
+        <p class="example-note">Example offers are for illustration only. Always verify the details and agree on a safe way to exchange.</p>
+      </div>
+    </section>
+
+    <section class="how container" id="how-it-works">
+      <div class="how-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> SIMPLE BY DESIGN</div><h2>Exchange without<br>the headache<span class="brand-dot">.</span></h2><p>Good things happen when we help each other out.</p></div>
+      <div class="steps"><div><span>01</span><h3>Tell us what you need</h3><p>Choose the currencies and amount you want to exchange.</p></div><div><span>02</span><h3>Find your match</h3><p>Browse offers from people exchanging in the other direction.</p></div><div><span>03</span><h3>Connect directly</h3><p>Contact a match and agree on the details together.</p></div></div>
+    </section>
+  </main>
+  <footer><div class="container footer-inner"><a class="brand" href="/"><span class="brand-mark">↗</span><span>theratepadi<span class="brand-dot">.</span></span></a><p>Better rates are better together.</p><span>Made for your money moves ✳</span></div></footer>
+
+  <dialog id="offer-dialog">
+    <form id="offer-form">
+      <div class="dialog-heading"><div><span class="mini-label">JOIN THE MARKETPLACE</span><h2>Post an offer</h2></div><button class="close-button" type="button" id="close-dialog" aria-label="Close">×</button></div>
+      <p class="dialog-copy">Tell others what you have and the rate you want. Your email will be visible to anyone using this marketplace.</p>
+      <div class="form-grid">
+        <label>Your name<input name="name" required minlength="2" maxlength="50" placeholder="e.g. Alex"></label>
+        <label>Email address<input name="email" type="email" required maxlength="254" placeholder="you@example.com"></label>
+        <label>I have<select name="give" id="offer-give"></select></label>
+        <label>I want<select name="receive" id="offer-receive"></select></label>
+        <label>Amount I have<input name="amount" type="number" min="0.01" max="1000000000000" step="any" required placeholder="e.g. 1000"></label>
+        <label>Rate I want <span id="rate-label"></span><input name="rate" type="number" min="0.000000000001" max="1000000000000" step="any" required placeholder="e.g. 0.0005"></label>
+      </div>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <button class="button button-green search-button" type="submit">Post my offer <span>→</span></button>
+      <p class="card-footnote">TheRatePadi does not process payments or verify users.</p>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -59,7 +59,7 @@ for (const select of [searchGive, searchReceive, offerGive, offerReceive]) {
   trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.setAttribute('aria-expanded', 'false');
   trigger.setAttribute('aria-controls', 'currency-picker-dialog');
-  trigger.append(flag, element('strong', 'currency-current-code', select.value), element('span', 'currency-chevron', '⌄'));
+  trigger.append(flag, element('strong', 'currency-current-code', select.value), element('span', 'currency-chevron'));
   wrapper.insertBefore(trigger, select);
   select.classList.add('currency-native-select');
   select.hidden = true;

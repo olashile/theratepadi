@@ -6,9 +6,14 @@
   <meta name="theme-color" content="#f8f9f5">
   <title>TheRatePadi — exchange better, together</title>
   <link rel="stylesheet" href="./styles.css">
+  <script>document.documentElement.classList.add('app-loading'); document.documentElement.setAttribute('aria-busy', 'true'); window.setTimeout(() => { document.documentElement.classList.remove('app-loading'); document.documentElement.removeAttribute('aria-busy'); }, 10000);</script>
   <script src="./app.js" defer></script>
 </head>
 <body>
+  <div class="page-loader" role="status" aria-live="polite" aria-label="Loading TheRatePadi">
+    <div class="brand loading-brand" aria-hidden="true"><span class="brand-mark">↗</span><span class="loading-wordmark"><span class="loading-letter" style="--letter-index:0">t</span><span class="loading-letter" style="--letter-index:1">h</span><span class="loading-letter" style="--letter-index:2">e</span><span class="loading-letter loading-accent" style="--letter-index:3">r</span><span class="loading-letter loading-accent" style="--letter-index:4">a</span><span class="loading-letter loading-accent" style="--letter-index:5">t</span><span class="loading-letter loading-accent" style="--letter-index:6">e</span><span class="loading-letter" style="--letter-index:7">p</span><span class="loading-letter" style="--letter-index:8">a</span><span class="loading-letter" style="--letter-index:9">d</span><span class="loading-letter" style="--letter-index:10">i</span><span class="loading-letter loading-dot" style="--letter-index:11">.</span></span></div>
+    <span class="loading-text">Loading offers...</span>
+  </div>
   <header class="header">
     <div class="container header-inner">
       <a class="brand" href="./" aria-label="TheRatePadi home"><span class="brand-mark">↗</span><span>the<span class="brand-accent">rate</span>padi<span class="brand-dot">.</span></span></a>

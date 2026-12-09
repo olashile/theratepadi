@@ -171,4 +171,7 @@ $('#offer-form').addEventListener('submit', async event => {
   }
 });
 
-loadOffers();
+Promise.all([loadOffers(), new Promise(resolve => setTimeout(resolve, 800))]).finally(() => {
+  document.documentElement.classList.remove('app-loading');
+  document.documentElement.removeAttribute('aria-busy');
+});

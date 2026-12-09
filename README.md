@@ -20,7 +20,9 @@ running instance see the same offers. Keep this file on persistent storage when
 deploying. Sample offers are stored separately in `public/example-offers.json`
 and cover CAD to NGN, USD to NGN, GBP to NGN, and NGN to CAD searches. They are
 illustrative, do not use live rates, and cannot be contacted. The static GitHub
-Pages preview reads the same sample file.
+Pages preview, including `theratepadi.com`, reads the same sample file and cannot
+save offers. When deploying a backend at that domain, update the static-demo
+hostname configuration in `public/app.js` so the app uses the API instead.
 
 In the offer form, the rate is expressed as units of the currency you have per
 one unit of the currency you want. For example, an NGN-to-USD offer with a rate

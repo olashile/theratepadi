@@ -20,7 +20,9 @@ const currencyDialog = $('#currency-picker-dialog');
 const currencySearch = $('#currency-search');
 const currencyOptions = $('#currency-options');
 const mobileSearchLayout = window.matchMedia('(max-width: 650px)');
-const staticDemo = window.location.hostname === 'github.io' || window.location.hostname.endsWith('.github.io');
+const hostname = window.location.hostname.toLowerCase();
+const staticDemo = hostname === 'github.io' || hostname.endsWith('.github.io') ||
+  hostname === 'theratepadi.com' || hostname === 'www.theratepadi.com';
 let offers = [];
 let activeCurrencySelect;
 let activeCurrencyTrigger;

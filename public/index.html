@@ -6,10 +6,15 @@
   <meta name="theme-color" content="#f8f9f5">
   <title>TheRatePadi — exchange better, together</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./marketplace.css?v=18">
+  <link rel="stylesheet" href="./marketplace.css">
+  <script>document.documentElement.classList.add('app-loading'); document.documentElement.setAttribute('aria-busy', 'true'); window.setTimeout(() => { document.documentElement.classList.remove('app-loading'); document.documentElement.removeAttribute('aria-busy'); }, 10000);</script>
   <script src="./app.js" defer></script>
 </head>
 <body>
+  <div class="page-loader" role="status" aria-live="polite" aria-label="Loading TheRatePadi">
+    <div class="brand loading-brand" aria-hidden="true"><span class="brand-mark">↗</span><span class="loading-wordmark"><span class="loading-letter" style="--letter-index:0">t</span><span class="loading-letter" style="--letter-index:1">h</span><span class="loading-letter" style="--letter-index:2">e</span><span class="loading-letter loading-accent" style="--letter-index:3">r</span><span class="loading-letter loading-accent" style="--letter-index:4">a</span><span class="loading-letter loading-accent" style="--letter-index:5">t</span><span class="loading-letter loading-accent" style="--letter-index:6">e</span><span class="loading-letter" style="--letter-index:7">p</span><span class="loading-letter" style="--letter-index:8">a</span><span class="loading-letter" style="--letter-index:9">d</span><span class="loading-letter" style="--letter-index:10">i</span><span class="loading-letter loading-dot" style="--letter-index:11">.</span></span></div>
+    <span class="loading-text">Loading offers...</span>
+  </div>
   <header class="header">
     <div class="container header-inner">
       <a class="brand" href="./" aria-label="TheRatePadi home"><span class="brand-mark">↗</span><span>the<span class="brand-accent">rate</span>padi<span class="brand-dot">.</span></span></a>
@@ -21,9 +26,9 @@
   <main>
     <section class="hero container">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> CANADA TO NIGERIA</div>
-        <h1>Compare CAD and NGN offers.</h1>
-        <p>See the rate, estimated payout, available amount, and how recently each offer was posted.</p>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> CURRENCY EXCHANGE, TOGETHER</div>
+        <h1>Compare currency exchange offers.</h1>
+        <p>See the rate, estimated payout and available amount for offers in your chosen currencies.</p>
       </div>
       <form class="exchange-card" id="search-form" novalidate>
         <div class="card-heading"><div><span class="mini-label">YOUR SEARCH</span><h2>Set your amount</h2></div><span class="card-icon">↗</span></div>
@@ -41,7 +46,7 @@
 
     <section class="matches-section" id="matches">
       <div class="container">
-        <div class="offers-heading"><h2>CAD ↔ NGN offers</h2><span class="demo-badge" id="demo-label" hidden>Demo · Sample offers</span></div>
+        <div class="offers-heading"><h2 id="offers-heading">CAD ↔ NGN offers</h2><span class="demo-badge" id="demo-label" hidden>Demo · Sample offers</span></div>
         <p class="member-access-note">Sign in to see member profiles</p>
         <div id="search-summary" class="search-summary" hidden aria-live="polite">
           <div class="search-summary-heading"><span class="search-summary-owner">Your search</span><button class="button button-outline" id="edit-search" type="button">Edit</button></div>
@@ -91,8 +96,7 @@
     </form>
   </dialog>
   <dialog id="match-dialog">
-    <div class="dialog-heading"><div><span class="mini-label">DEMO MATCH</span><h2 id="match-title">Review this match</h2></div><button class="close-button" type="button" id="close-match" aria-label="Close">×</button></div>
-      <div class="dialog-heading"><div><span class="mini-label">OFFER DETAILS</span><h2 id="match-title">Review this offer</h2></div><button class="close-button" type="button" id="close-match" aria-label="Close">×</button></div>
+    <div class="dialog-heading"><div><span class="mini-label">OFFER DETAILS</span><h2 id="match-title">Review this offer</h2></div><button class="close-button" type="button" id="close-match" aria-label="Close">×</button></div>
     <p class="dialog-copy" id="match-summary"></p>
     <p class="profile-note">Sign in to view membership level and completed exchanges. Contact and payment details are never shown on the public board.</p>
     <div class="match-followup" id="match-followup" hidden>

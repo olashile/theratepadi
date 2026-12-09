@@ -6,18 +6,13 @@ const { randomUUID } = require('node:crypto');
 const port = process.env.PORT || 3000;
 const dataFile = path.join(__dirname, 'data', 'offers.json');
 const currencies = ['GBP', 'NGN', 'USD', 'EUR', 'CAD'];
-const examples = [
-  { id: 'example-1', displayName: 'Amara O.', give: 'NGN', receive: 'CAD', amount: 2850000, rate: 1 / 1100, postedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(), example: true },
-  { id: 'example-2', displayName: 'David K.', give: 'NGN', receive: 'CAD', amount: 4500000, rate: 1 / 1080, postedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), example: true },
-  { id: 'example-3', displayName: 'Tola A.', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), example: true },
-  { id: 'example-4', displayName: 'Nneka M.', give: 'CAD', receive: 'NGN', amount: 4000, rate: 1050, postedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(), example: true },
-  { id: 'example-5', displayName: 'Olu A.', give: 'CAD', receive: 'NGN', amount: 3000, rate: 1000, postedAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(), example: true }
-];
+const examples = require('./public/example-offers.json');
 const assets = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/marketplace.css': ['marketplace.css', 'text/css; charset=utf-8'],
   '/flags.svg': ['flags.svg', 'image/svg+xml'],
+  '/example-offers.json': ['example-offers.json', 'application/json; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8']
 };
 

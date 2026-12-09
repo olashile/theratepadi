@@ -212,6 +212,15 @@ function updateHowSection() {
 updateHowSection();
 mobileSearchLayout.addEventListener('change', updateHowSection);
 
+function updateOffersHeading() {
+  $('#offers-heading').textContent = `${searchGive.value} ↔ ${searchReceive.value} offers`;
+  $('#search-give-flag').setAttribute('href', `./flags.svg#${currencyFlags[searchGive.value]}`);
+  $('#search-receive-flag').setAttribute('href', `./flags.svg#${currencyFlags[searchReceive.value]}`);
+}
+searchGive.addEventListener('change', updateOffersHeading);
+searchReceive.addEventListener('change', updateOffersHeading);
+updateOffersHeading();
+
 if (staticDemo) {
   document.querySelectorAll('[data-open-offer]').forEach(button => {
     button.title = 'Open the offer preview.';
@@ -259,7 +268,9 @@ function postedTime(value) {
 }
 
 function updateRateLabel() {
-  $('#rate-label').textContent = `(${offerReceive.value} per 1 ${offerGive.value})`;
+  $('#rate-label').textContent = `(${offerGive.value} per 1 ${offerReceive.value})`;
+  $('#offer-give-flag').setAttribute('href', `./flags.svg#${currencyFlags[offerGive.value]}`);
+  $('#offer-receive-flag').setAttribute('href', `./flags.svg#${currencyFlags[offerReceive.value]}`);
 }
 offerGive.addEventListener('change', updateRateLabel);
 offerReceive.addEventListener('change', updateRateLabel);
@@ -341,7 +352,7 @@ async function loadOffers() {
   }
 
   try {
-    const response = await fetch('/api/offers');
+    const response = await fetch(staticDemo ? './example-offers.json' : '/api/offers');
     if (!response.ok) throw new Error('Unable to load offers');
     offers = await response.json();
     updateDemoLabel();
@@ -415,7 +426,7 @@ $('#offer-form').addEventListener('submit', async event => {
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form));
   data.amount = Number(data.amount);
-  data.rate = Number(data.rate);
+  data.rate = 1 / Number(data.rate);
   if (data.give === data.receive) {
     $('#form-error').textContent = 'Please choose two different currencies.';
     return;

@@ -1,0 +1,11 @@
+[
+  { "id": "example-1", "name": "Amara O.", "give": "NGN", "receive": "GBP", "amount": 2850000, "rate": 0.0005263157894736842, "example": true },
+  { "id": "example-2", "name": "David K.", "give": "NGN", "receive": "GBP", "amount": 4500000, "rate": 0.0005305039787798409, "example": true },
+  { "id": "example-3", "name": "Tola A.", "give": "NGN", "receive": "GBP", "amount": 1500000, "rate": 0.0005347593582887701, "example": true },
+  { "id": "example-4", "name": "Ada N.", "give": "NGN", "receive": "CAD", "amount": 2850000, "rate": 0.0009090909090909091, "example": true },
+  { "id": "example-5", "name": "Femi K.", "give": "NGN", "receive": "CAD", "amount": 4500000, "rate": 0.000925925925925926, "example": true },
+  { "id": "example-6", "name": "Maya O.", "give": "NGN", "receive": "USD", "amount": 3000000, "rate": 0.000625, "example": true },
+  { "id": "example-7", "name": "Chidi A.", "give": "NGN", "receive": "USD", "amount": 4000000, "rate": 0.0006329113924050633, "example": true },
+  { "id": "example-8", "name": "Nneka M.", "give": "CAD", "receive": "NGN", "amount": 4000, "rate": 1050, "example": true },
+  { "id": "example-9", "name": "Olu A.", "give": "CAD", "receive": "NGN", "amount": 3000, "rate": 1000, "example": true }
+]

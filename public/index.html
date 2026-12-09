@@ -20,18 +20,18 @@
   <main>
     <section class="hero container">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> A SMARTER WAY TO EXCHANGE</div>
-        <h1>Good rates.<br>Better <em>together.</em></h1>
-        <p>Exchange currency on your terms. Find people looking to swap, agree on a rate, and make your money go further.</p>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> CURRENCY EXCHANGE, TOGETHER</div>
+        <h1>Compare currency exchange offers.</h1>
+        <p>See the rate, estimated payout and available amount for offers in your chosen currencies.</p>
         <div class="hero-note"><span class="avatar-stack"><b>A</b><b>T</b><b>O</b></span><span>Made for people, <strong>not middlemen.</strong></span></div>
       </div>
       <form class="exchange-card" id="search-form">
         <div class="card-heading"><div><span class="mini-label">LET'S FIND YOUR MATCH</span><h2>What are you exchanging?</h2></div><span class="card-icon">↗</span></div>
         <label for="search-amount">You send</label>
-        <div class="input-group"><input id="search-amount" type="number" min="0" step="any" value="500" required><select id="search-give" aria-label="Currency you send"></select></div>
+        <div class="input-group"><input id="search-amount" type="number" min="0" step="any" value="500" required><div class="search-currency"><svg aria-hidden="true" viewBox="0 0 30 20"><use id="search-give-flag" href="./flags.svg#gb"></use></svg><select id="search-give" aria-label="Currency you send"></select></div></div>
         <div class="swap-row"><span></span><button type="button" id="swap" aria-label="Swap currencies">⇅</button></div>
         <label for="search-receive">You want</label>
-        <div class="input-group receive-group"><span>Choose currency</span><select id="search-receive" aria-label="Currency you want"></select></div>
+        <div class="input-group receive-group"><span>Choose currency</span><div class="search-currency"><svg aria-hidden="true" viewBox="0 0 30 20"><use id="search-receive-flag" href="./flags.svg#ng"></use></svg><select id="search-receive" aria-label="Currency you want"></select></div></div>
         <button class="button button-green search-button" type="submit">Find my matches <span>→</span></button>
         <p class="card-footnote"><span>✦</span> No hidden fees. Just people helping people.</p>
       </form>
@@ -39,7 +39,7 @@
 
     <section class="matches-section" id="matches">
       <div class="container">
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> THE MARKETPLACE</div><h2>Find your kind of exchange<span class="brand-dot">.</span></h2><p>Real people. Rates that make sense. Find an offer that works for you.</p></div><button class="text-button" type="button" data-open-offer>+ &nbsp; Post your own offer</button></div>
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> THE MARKETPLACE</div><h2 id="offers-heading">Currency exchange offers</h2><p>Real people. Rates that make sense. Find an offer that works for you.</p></div><button class="text-button" type="button" data-open-offer>+ &nbsp; Post your own offer</button></div>
         <div class="results-bar"><div><strong id="results-title">Available matches</strong><span id="results-count" class="count"></span></div><span class="sort-label">Best rate first <span>↓</span></span></div>
         <div id="status" class="status" role="status" aria-live="polite"></div>
         <div id="offers" class="offers"></div>
@@ -61,10 +61,10 @@
       <div class="form-grid">
         <label>Your name<input name="name" required minlength="2" maxlength="50" placeholder="e.g. Alex"></label>
         <label>Email address<input name="email" type="email" required maxlength="254" placeholder="you@example.com"></label>
-        <label>I have<select name="give" id="offer-give"></select></label>
-        <label>I want<select name="receive" id="offer-receive"></select></label>
+        <label>I have<span class="offer-currency"><svg aria-hidden="true" viewBox="0 0 30 20"><use id="offer-give-flag" href="./flags.svg#ng"></use></svg><select name="give" id="offer-give"></select></span></label>
+        <label>I want<span class="offer-currency"><svg aria-hidden="true" viewBox="0 0 30 20"><use id="offer-receive-flag" href="./flags.svg#gb"></use></svg><select name="receive" id="offer-receive"></select></span></label>
         <label>Amount I have<input name="amount" type="number" min="0.01" max="1000000000000" step="any" required placeholder="e.g. 1000"></label>
-        <label>Rate I want <span id="rate-label"></span><input name="rate" type="number" min="0.000000000001" max="1000000000000" step="any" required placeholder="e.g. 0.0005"></label>
+        <label>Rate I want <span id="rate-label"></span><input name="rate" type="number" min="0.000000000001" max="1000000000000" step="any" required placeholder="Enter rate"></label>
       </div>
       <p class="form-error" id="form-error" role="alert"></p>
       <button class="button button-green search-button" type="submit">Post my offer <span>→</span></button>

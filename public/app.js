@@ -1,6 +1,5 @@
-const currencies = {
-  GBP: '🇬🇧', NGN: '🇳🇬', USD: '🇺🇸', EUR: '🇪🇺', CAD: '🇨🇦'
-};
+const currencies = ['GBP', 'NGN', 'USD', 'EUR', 'CAD'];
+const currencyFlags = { GBP: 'gb', NGN: 'ng', USD: 'us', EUR: 'eu', CAD: 'ca' };
 const $ = selector => document.querySelector(selector);
 const searchGive = $('#search-give');
 const searchReceive = $('#search-receive');
@@ -8,22 +7,26 @@ const offerGive = $('#offer-give');
 const offerReceive = $('#offer-receive');
 const dialog = $('#offer-dialog');
 const staticDemo = window.location.hostname === 'github.io' || window.location.hostname.endsWith('.github.io');
-const exampleOffers = [
-  { id: 'example-1', name: 'Amara O.', give: 'NGN', receive: 'GBP', amount: 2850000, rate: 1 / 1900, example: true },
-  { id: 'example-2', name: 'David K.', give: 'NGN', receive: 'GBP', amount: 4500000, rate: 1 / 1885, example: true },
-  { id: 'example-3', name: 'Tola A.', give: 'NGN', receive: 'GBP', amount: 1500000, rate: 1 / 1870, example: true }
-];
 let offers = [];
 
 for (const select of [searchGive, searchReceive, offerGive, offerReceive]) {
-  for (const [code, flag] of Object.entries(currencies)) {
-    select.add(new Option(`${flag}  ${code}`, code));
+  for (const code of currencies) {
+    select.add(new Option(code, code));
   }
 }
 searchGive.value = 'GBP';
 searchReceive.value = 'NGN';
 offerGive.value = 'NGN';
 offerReceive.value = 'GBP';
+
+function updateOffersHeading() {
+  $('#offers-heading').textContent = `${searchGive.value} ↔ ${searchReceive.value} offers`;
+  $('#search-give-flag').setAttribute('href', `./flags.svg#${currencyFlags[searchGive.value]}`);
+  $('#search-receive-flag').setAttribute('href', `./flags.svg#${currencyFlags[searchReceive.value]}`);
+}
+searchGive.addEventListener('change', updateOffersHeading);
+searchReceive.addEventListener('change', updateOffersHeading);
+updateOffersHeading();
 
 if (staticDemo) {
   document.querySelectorAll('[data-open-offer]').forEach(button => {
@@ -38,7 +41,9 @@ function format(number, maximumFractionDigits = 2) {
 }
 
 function updateRateLabel() {
-  $('#rate-label').textContent = `(${offerReceive.value} per 1 ${offerGive.value})`;
+  $('#rate-label').textContent = `(${offerGive.value} per 1 ${offerReceive.value})`;
+  $('#offer-give-flag').setAttribute('href', `./flags.svg#${currencyFlags[offerGive.value]}`);
+  $('#offer-receive-flag').setAttribute('href', `./flags.svg#${currencyFlags[offerReceive.value]}`);
 }
 offerGive.addEventListener('change', updateRateLabel);
 offerReceive.addEventListener('change', updateRateLabel);
@@ -104,14 +109,8 @@ function renderOffers() {
 }
 
 async function loadOffers() {
-  if (staticDemo) {
-    offers = exampleOffers;
-    renderOffers();
-    return;
-  }
-
   try {
-    const response = await fetch('/api/offers');
+    const response = await fetch(staticDemo ? './example-offers.json' : '/api/offers');
     if (!response.ok) throw new Error('Unable to load offers');
     offers = await response.json();
     renderOffers();
@@ -127,6 +126,7 @@ $('#search-form').addEventListener('submit', event => {
 });
 $('#swap').addEventListener('click', () => {
   [searchGive.value, searchReceive.value] = [searchReceive.value, searchGive.value];
+  updateOffersHeading();
   renderOffers();
 });
 document.querySelectorAll('[data-open-offer]').forEach(button => button.addEventListener('click', () => {
@@ -139,7 +139,7 @@ $('#offer-form').addEventListener('submit', async event => {
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form));
   data.amount = Number(data.amount);
-  data.rate = Number(data.rate);
+  data.rate = 1 / Number(data.rate);
   if (data.give === data.receive) {
     $('#form-error').textContent = 'Please choose two different currencies.';
     return;
@@ -160,6 +160,7 @@ $('#offer-form').addEventListener('submit', async event => {
     dialog.close();
     searchGive.value = data.receive;
     searchReceive.value = data.give;
+    updateOffersHeading();
     $('#search-amount').value = Math.min(1, data.amount * data.rate);
     await loadOffers();
     $('#matches').scrollIntoView({ behavior: 'smooth' });

@@ -6,14 +6,12 @@ const { randomUUID } = require('node:crypto');
 const port = process.env.PORT || 3000;
 const dataFile = path.join(__dirname, 'data', 'offers.json');
 const currencies = ['GBP', 'NGN', 'USD', 'EUR', 'CAD'];
-const examples = [
-  { id: 'example-1', name: 'Amara O.', give: 'NGN', receive: 'GBP', amount: 2850000, rate: 1 / 1900, example: true },
-  { id: 'example-2', name: 'David K.', give: 'NGN', receive: 'GBP', amount: 4500000, rate: 1 / 1885, example: true },
-  { id: 'example-3', name: 'Tola A.', give: 'NGN', receive: 'GBP', amount: 1500000, rate: 1 / 1870, example: true }
-];
+const examples = require('./public/example-offers.json');
 const assets = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+  '/flags.svg': ['flags.svg', 'image/svg+xml'],
+  '/example-offers.json': ['example-offers.json', 'application/json; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8']
 };
 

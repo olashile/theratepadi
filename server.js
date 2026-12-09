@@ -6,12 +6,18 @@ const { randomUUID } = require('node:crypto');
 const port = process.env.PORT || 3000;
 const dataFile = path.join(__dirname, 'data', 'offers.json');
 const currencies = ['GBP', 'NGN', 'USD', 'EUR', 'CAD'];
-const examples = require('./public/example-offers.json');
+const examples = [
+  { id: 'example-1', displayName: 'Amara O.', give: 'NGN', receive: 'CAD', amount: 2850000, rate: 1 / 1100, postedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(), example: true },
+  { id: 'example-2', displayName: 'David K.', give: 'NGN', receive: 'CAD', amount: 4500000, rate: 1 / 1080, postedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), example: true },
+  { id: 'example-3', displayName: 'Tola A.', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), example: true },
+  { id: 'example-4', displayName: 'Nneka M.', give: 'CAD', receive: 'NGN', amount: 4000, rate: 1050, postedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(), example: true },
+  { id: 'example-5', displayName: 'Olu A.', give: 'CAD', receive: 'NGN', amount: 3000, rate: 1000, postedAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(), example: true }
+];
 const assets = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+  '/marketplace.css': ['marketplace.css', 'text/css; charset=utf-8'],
   '/flags.svg': ['flags.svg', 'image/svg+xml'],
-  '/example-offers.json': ['example-offers.json', 'application/json; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8']
 };
 
@@ -30,7 +36,8 @@ function sendJson(res, status, value) {
 }
 
 function validOffer(offer) {
-  return offer && typeof offer.name === 'string' && offer.name.trim().length >= 2 && offer.name.trim().length <= 50 &&
+  const displayName = typeof offer?.displayName === 'string' ? offer.displayName : offer?.name;
+  return offer && typeof displayName === 'string' && displayName.trim().length >= 2 && displayName.trim().length <= 50 &&
     typeof offer.email === 'string' && offer.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(offer.email) &&
     currencies.includes(offer.give) && currencies.includes(offer.receive) && offer.give !== offer.receive &&
     typeof offer.amount === 'number' && Number.isFinite(offer.amount) && offer.amount >= 0.01 && offer.amount <= 1e12 &&
@@ -42,7 +49,13 @@ http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'GET' && url.pathname === '/api/offers') {
     try {
-      return sendJson(res, 200, [...examples, ...readOffers()]);
+      const publicOffers = [...examples, ...readOffers()].map(offer => ({
+        id: offer.id,
+        displayName: (offer.displayName || offer.name || 'Community member').trim(),
+        give: offer.give, receive: offer.receive, amount: offer.amount, rate: offer.rate,
+        postedAt: offer.postedAt, example: Boolean(offer.example)
+      }));
+      return sendJson(res, 200, publicOffers);
     } catch {
       return sendJson(res, 500, { error: 'Could not load offers.' });
     }
@@ -59,14 +72,16 @@ http.createServer((req, res) => {
         const input = JSON.parse(body);
         if (!validOffer(input)) return sendJson(res, 400, { error: 'Please enter valid offer details.' });
         const offer = {
-          id: randomUUID(), name: input.name.trim(), email: input.email.trim(),
-          give: input.give, receive: input.receive, amount: input.amount, rate: input.rate
+          id: randomUUID(), displayName: (input.displayName || input.name).trim(), email: input.email.trim(),
+          give: input.give, receive: input.receive, amount: input.amount, rate: input.rate,
+          postedAt: new Date().toISOString()
         };
         const offers = readOffers();
         offers.push(offer);
         fs.mkdirSync(path.dirname(dataFile), { recursive: true });
         fs.writeFileSync(dataFile, JSON.stringify(offers, null, 2));
-        return sendJson(res, 201, offer);
+        const { email, ...publicOffer } = offer;
+        return sendJson(res, 201, publicOffer);
       } catch {
         return sendJson(res, 400, { error: 'Could not save your offer. Please try again.' });
       }

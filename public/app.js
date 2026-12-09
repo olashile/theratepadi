@@ -21,13 +21,6 @@ const currencySearch = $('#currency-search');
 const currencyOptions = $('#currency-options');
 const mobileSearchLayout = window.matchMedia('(max-width: 650px)');
 const staticDemo = window.location.hostname === 'github.io' || window.location.hostname.endsWith('.github.io');
-const exampleOffers = [
-  { id: 'example-1', displayName: 'Amara O.', give: 'NGN', receive: 'CAD', amount: 2850000, rate: 1 / 1100, postedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(), example: true },
-  { id: 'example-2', displayName: 'David K.', give: 'NGN', receive: 'CAD', amount: 4500000, rate: 1 / 1080, postedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), example: true },
-  { id: 'example-3', displayName: 'Tola A.', give: 'NGN', receive: 'CAD', amount: 1500000, rate: 1 / 1050, postedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), example: true },
-  { id: 'example-4', displayName: 'Nneka M.', give: 'CAD', receive: 'NGN', amount: 4000, rate: 1050, postedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(), example: true },
-  { id: 'example-5', displayName: 'Olu A.', give: 'CAD', receive: 'NGN', amount: 3000, rate: 1000, postedAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(), example: true }
-];
 let offers = [];
 let activeCurrencySelect;
 let activeCurrencyTrigger;
@@ -212,14 +205,9 @@ function updateHowSection() {
 updateHowSection();
 mobileSearchLayout.addEventListener('change', updateHowSection);
 
-function updateOffersHeading() {
-  $('#offers-heading').textContent = `${searchGive.value} ↔ ${searchReceive.value} offers`;
-  $('#search-give-flag').setAttribute('href', `./flags.svg#${currencyFlags[searchGive.value]}`);
-  $('#search-receive-flag').setAttribute('href', `./flags.svg#${currencyFlags[searchReceive.value]}`);
+function updateOffersHeading(search) {
+  $('#offers-heading').textContent = `${search.give} ↔ ${search.receive} offers`;
 }
-searchGive.addEventListener('change', updateOffersHeading);
-searchReceive.addEventListener('change', updateOffersHeading);
-updateOffersHeading();
 
 if (staticDemo) {
   document.querySelectorAll('[data-open-offer]').forEach(button => {
@@ -238,7 +226,8 @@ function format(number, maximumFractionDigits = 2) {
 
 function formatCurrency(number, currency) {
   const maximumFractionDigits = number !== 0 && Math.abs(number) < 0.01 ? 14 : 2;
-  const minimumFractionDigits = Number.isInteger(number) ? 0 : Math.min(2, maximumFractionDigits);
+  const rounded = Number(number.toFixed(maximumFractionDigits));
+  const minimumFractionDigits = Number.isInteger(rounded) ? 0 : Math.min(2, maximumFractionDigits);
   const formatted = new Intl.NumberFormat('en', { minimumFractionDigits, maximumFractionDigits }).format(number);
   return `${currencySymbols[currency] || `${currency} `}${formatted}`;
 }
@@ -269,8 +258,6 @@ function postedTime(value) {
 
 function updateRateLabel() {
   $('#rate-label').textContent = `(${offerGive.value} per 1 ${offerReceive.value})`;
-  $('#offer-give-flag').setAttribute('href', `./flags.svg#${currencyFlags[offerGive.value]}`);
-  $('#offer-receive-flag').setAttribute('href', `./flags.svg#${currencyFlags[offerReceive.value]}`);
 }
 offerGive.addEventListener('change', updateRateLabel);
 offerReceive.addEventListener('change', updateRateLabel);
@@ -287,6 +274,7 @@ function renderOffers(search = submittedSearch || readSearchValues()) {
   const { give, receive, amount } = search;
   const list = $('#offers');
   const status = $('#status');
+  updateOffersHeading(search);
   list.replaceChildren();
   postThisRequest.hidden = true;
   status.classList.remove('has-matches', 'no-matches');
@@ -312,11 +300,12 @@ function renderOffers(search = submittedSearch || readSearchValues()) {
 
   for (const offer of matches) {
     const card = element('article', 'offer-card');
-    const displayName = offer.displayName || 'Member';
+    const displayName = offer.displayName || offer.name || 'Member';
     const member = element('div', 'offer-member');
     const memberHeading = element('div', 'offer-member-heading');
     const memberName = element('strong', 'offer-member-name', displayName);
-    const posted = element('time', 'offer-posted', `Posted ${postedTime(offer.postedAt)}`);
+    const timeLabel = postedTime(offer.postedAt);
+    const posted = element('time', 'offer-posted', timeLabel === 'Time unavailable' ? 'Posting time unavailable' : `Posted ${timeLabel.toLowerCase()}`);
     if (offer.postedAt) posted.dateTime = offer.postedAt;
     memberHeading.append(memberName, posted);
     member.append(memberHeading, element('span', 'offer-member-rate', `${displayName}'s rate`));
@@ -336,21 +325,16 @@ function renderOffers(search = submittedSearch || readSearchValues()) {
 }
 
 function openOfferPreview(offer, amount, give, receive) {
-  $('#match-title').textContent = `${offer.displayName || 'Member'}'s offer`;
-  $('#match-summary').textContent = `You receive about ${formatCurrency(amount / offer.rate, receive)} at this rate. ${formatCurrency(offer.amount, offer.give)} is available. Posted ${postedTime(offer.postedAt).toLowerCase()}.`;
+  $('#match-title').textContent = `${offer.displayName || offer.name || 'Member'}'s offer`;
+  const timeLabel = postedTime(offer.postedAt);
+  const posting = timeLabel === 'Time unavailable' ? 'Posting time unavailable' : `Posted ${timeLabel.toLowerCase()}`;
+  $('#match-summary').textContent = `You receive about ${formatCurrency(amount / offer.rate, receive)} at this rate. ${formatCurrency(offer.amount, offer.give)} is available. ${posting}.`;
   $('#match-followup').hidden = true;
   $('#match-continue').hidden = false;
   matchDialog.showModal();
 }
 
 async function loadOffers() {
-  if (staticDemo) {
-    offers = exampleOffers;
-    updateDemoLabel();
-    renderOffers();
-    return;
-  }
-
   try {
     const response = await fetch(staticDemo ? './example-offers.json' : '/api/offers');
     if (!response.ok) throw new Error('Unable to load offers');
@@ -408,7 +392,6 @@ $('#swap').addEventListener('click', () => {
   updateCurrencyFlag(searchReceive);
   updateSearchPrefix();
   clearSearchErrors();
-  if (!mobileSearchLayout.matches) renderOffers(readSearchValues());
 });
 document.querySelectorAll('[data-open-offer]').forEach(button => button.addEventListener('click', () => {
   $('#form-error').textContent = '';
